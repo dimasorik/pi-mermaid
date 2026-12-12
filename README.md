@@ -3,6 +3,8 @@
 A [pi](https://pi.dev) extension that draws ```` ```mermaid ```` blocks as diagrams in the transcript,
 in the colors of your pi theme, and shows each diagram's Mermaid source under it so you can copy it.
 
+![A flowchart drawn by pi-mermaid in a pi session](https://raw.githubusercontent.com/dimasorik/pi-mermaid/main/images/diagram.png)
+
 - **Pictures** in terminals with inline images (Rex, Ghostty, Kitty, WezTerm, iTerm2), drawn while the
   model writes them. [Pele](https://pele.run/) lays the diagram out and resvg rasterizes it; no browser.
 - **Unicode art** in other terminals (and inside tmux).
@@ -79,6 +81,10 @@ Flowcharts, class, state and ER diagrams, Gantt charts, mindmaps, pie charts and
 | `Ctrl+Shift+M` | Expand or collapse the source under every diagram. |
 | `/diagram-source` | Same. |
 | `/diagram-source on` / `off` | Expand / collapse. |
+
+With the source expanded:
+
+![The same flowchart with its Mermaid source expanded below it](https://raw.githubusercontent.com/dimasorik/pi-mermaid/main/images/diagram-source.png)
 
 ## Troubleshooting
 

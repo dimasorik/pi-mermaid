@@ -1,6 +1,6 @@
 {
   "name": "@dimasorik/pi-mermaid",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Draw Mermaid blocks as pictures in pi, in the colors of the theme, with the source under each diagram",
   "keywords": ["pi-package", "pi-extension", "mermaid", "diagram"],
   "license": "MIT",
@@ -9,6 +9,7 @@
   "files": ["src", "README.md", "CHANGELOG.md", "LICENSE", "LICENSE.pi-diagrams"],
   "pi": {
     "extensions": ["./src/index.ts"],
+    "image": "https://raw.githubusercontent.com/dimasorik/pi-mermaid/main/images/diagram.png",
     "changelogPath": "./CHANGELOG.md"
   },
   "dependencies": {
