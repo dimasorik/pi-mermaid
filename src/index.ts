@@ -1,0 +1,145 @@
+/**
+ * pi-mermaid: draws ```mermaid blocks as pictures (Unicode art where the terminal has no images), in
+ * the colors of the pi theme, and optionally shows each diagram's source under it.
+ * Based on @adeildo/pi-diagrams 7.3.1 (MIT, see LICENSE.pi-diagrams), without its pi-kit framework.
+ */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import {
+	type ExtensionAPI,
+	type ExtensionContext,
+	getAgentDir,
+	SettingsManager,
+} from "@earendil-works/pi-coding-agent";
+import {
+	getCapabilities,
+	getCellDimensions,
+	type TerminalColors,
+	type TUI,
+} from "@earendil-works/pi-tui";
+
+import { diagramsSection } from "./prompt.ts";
+import { diagramTransformer } from "./transform.ts";
+
+const PROBE = "pi-mermaid:probe";
+const COLOR_REPLY_MS = 1000;
+const FALLBACK_ROWS = 40;
+/** Rows of the screen a diagram leaves to the editor and the footer. */
+const RESERVED_ROWS = 6;
+
+interface Config {
+	showSource: boolean;
+}
+
+const DEFAULTS: Config = { showSource: false };
+
+/** Expands and collapses the source under every diagram. */
+const SOURCE_KEY = "ctrl+shift+m";
+
+function configPath(): string {
+	return join(getAgentDir(), "pi-mermaid.json");
+}
+
+function readConfig(): Config {
+	try {
+		const path = configPath();
+		if (!existsSync(path)) return { ...DEFAULTS };
+		return { ...DEFAULTS, ...(JSON.parse(readFileSync(path, "utf8")) as Partial<Config>) };
+	} catch {
+		return { ...DEFAULTS };
+	}
+}
+
+function writeConfig(config: Config): void {
+	writeFileSync(configPath(), `${JSON.stringify(config, null, 2)}\n`);
+}
+
+/** Pi's own Mermaid art runs before every extension, so it would take every block first. */
+function piDrawsMermaid(ctx: ExtensionContext): boolean {
+	const settings = SettingsManager.create(ctx.cwd, getAgentDir(), {
+		projectTrusted: ctx.isProjectTrusted(),
+	});
+	return settings.getMermaidRenderingMode() !== "off";
+}
+
+export default function piMermaid(pi: ExtensionAPI): void {
+	const config = readConfig();
+	let session: ExtensionContext | undefined;
+	let tui: TUI | undefined;
+	let terminal: TerminalColors = {};
+
+	pi.on("session_start", (_event, ctx) => {
+		session = ctx;
+		if (ctx.mode !== "tui") return;
+		if (getCapabilities().images !== null && piDrawsMermaid(ctx))
+			ctx.ui.notify(
+				"pi-mermaid: pi turns Mermaid blocks into text art first. Set Mermaid rendering to off in /settings to see pictures.",
+				"warning",
+			);
+		// Pi asks the terminal for its colors at start and keeps them; a widget is the one way to the
+		// TUI, and it draws nothing.
+		ctx.ui.setWidget(PROBE, (ui) => {
+			tui = ui;
+			void ui.queryTerminalColors({ timeoutMs: COLOR_REPLY_MS }).then((colors) => {
+				terminal = colors;
+				if (session === ctx) ctx.ui.setWidget(PROBE, undefined);
+			});
+			return { render: () => [], invalidate: () => {} };
+		});
+	});
+
+	pi.on("session_shutdown", () => {
+		session = undefined;
+		tui = undefined;
+	});
+
+	pi.on("before_agent_start", (event) => {
+		if (event.systemPromptOptions.customPrompt) return;
+		event.systemPromptOptions.sections.diagrams = diagramsSection();
+	});
+
+	pi.registerMarkdownTransformer(
+		diagramTransformer({
+			theme: () => (session?.mode === "tui" ? session.ui.theme : undefined),
+			terminal: () => terminal,
+			images: () => getCapabilities().images,
+			hyperlinks: () => getCapabilities().hyperlinks,
+			cell: getCellDimensions,
+			rows: () => Math.max(8, (tui?.terminal.rows ?? FALLBACK_ROWS) - RESERVED_ROWS),
+			showSource: () => config.showSource,
+			sourceKey: SOURCE_KEY,
+		}),
+		{ messageTypes: ["user", "assistant", "summary"] },
+	);
+
+	/** Expand or collapse the source under every diagram, remember it, and redraw the transcript. */
+	function setSource(open: boolean): void {
+		config.showSource = open;
+		writeConfig(config);
+		tui?.invalidate();
+		tui?.requestRender(true);
+	}
+
+	pi.registerShortcut(SOURCE_KEY, {
+		description: "Expand or collapse the Mermaid source under diagrams",
+		handler: async () => setSource(!config.showSource),
+	});
+
+	pi.registerCommand("diagram-source", {
+		description: "Expand or collapse the Mermaid source under diagrams: on | off (no argument toggles)",
+		getArgumentCompletions: (prefix: string) =>
+			["on", "off"]
+				.filter((value) => value.startsWith(prefix))
+				.map((value) => ({ value, label: value })),
+		handler: async (args, ctx) => {
+			const arg = args.trim().toLowerCase();
+			if (arg !== "" && arg !== "on" && arg !== "off") {
+				ctx.ui.notify("Usage: /diagram-source [on|off]", "warning");
+				return;
+			}
+			setSource(arg === "" ? !config.showSource : arg === "on");
+			ctx.ui.notify(`Diagram source: ${config.showSource ? "on" : "off"}`, "info");
+		},
+	});
+}

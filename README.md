@@ -1,0 +1,98 @@
+# pi-mermaid
+
+A [pi](https://pi.dev) extension that draws ```` ```mermaid ```` blocks as diagrams in the transcript,
+in the colors of your pi theme, and shows each diagram's Mermaid source under it so you can copy it.
+
+- **Pictures** in terminals with inline images (Rex, Ghostty, Kitty, WezTerm, iTerm2), drawn while the
+  model writes them. [Pele](https://pele.run/) lays the diagram out and resvg rasterizes it; no browser.
+- **Unicode art** in other terminals (and inside tmux).
+- **Folded source under each diagram**: a "▸ Mermaid source" line; `Ctrl+Shift+M` (or
+  `/diagram-source [on|off]`) expands or collapses the source under every diagram. The
+  state is saved in `~/.pi/agent/pi-mermaid.json` (default: collapsed).
+- If a block does not parse, its source stays with the reason under it.
+- Adds a short system-prompt section telling the model which diagram types it can use.
+
+Display-only: the session and the model context keep the original Markdown.
+
+## Requirements
+
+- pi 1.5.1 or newer
+- For pictures: a terminal with inline images. Other terminals get Unicode art.
+
+## Installation
+
+1. Install the package. pi clones it and installs its dependencies:
+
+   ```sh
+   pi install git:github.com/dimasorik/pi-mermaid
+   ```
+
+2. Turn off pi's own Mermaid art, which runs before every extension, in `/settings` (Mermaid
+   rendering: off) or in `~/.pi/agent/settings.json`:
+
+   ```json
+   { "markdown": { "mermaid": "off" } }
+   ```
+
+3. Start a new pi session or run `/reload`.
+
+Update or remove it:
+
+```sh
+pi update --extensions
+pi remove git:github.com/dimasorik/pi-mermaid
+```
+
+To work on the code, install from a local clone instead:
+
+```sh
+git clone https://github.com/dimasorik/pi-mermaid.git
+cd pi-mermaid && npm install
+pi install .
+```
+
+Do not install it together with `@adeildo/pi-diagrams`: both would draw the same blocks.
+
+## Usage
+
+Ask pi for a diagram, for example "draw the login flow as a sequence diagram". When the answer
+contains a Mermaid block like this one, you see the diagram in its place:
+
+````markdown
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant A as API
+  participant D as Database
+  U->>A: POST /login
+  A->>D: find user
+  D-->>A: user
+  A-->>U: session token
+```
+````
+
+Flowcharts, class, state and ER diagrams, Gantt charts, mindmaps, pie charts and more also work; see
+[Pele's examples](https://pele.run/examples.md) for the syntax of each type.
+
+| Command or key | What it does |
+|---|---|
+| `Ctrl+Shift+M` | Expand or collapse the source under every diagram. |
+| `/diagram-source` | Same. |
+| `/diagram-source on` / `off` | Expand / collapse. |
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Text art instead of pictures in a terminal with images | Set Mermaid rendering to off (step 2 above). Inside tmux, text art is expected. |
+| `Diagram not drawn: …` under a block | The Mermaid source doesn't parse, or in text mode is too wide; the message says why. |
+
+## Credits
+
+The drawing code comes from [@adeildo/pi-diagrams](https://pi.dev/packages/@adeildo/pi-diagrams)
+7.3.1 by adeildo, MIT licensed (see `LICENSE.pi-diagrams`). This package drops its pi-kit framework
+and adds the source view.
+
+## License
+
+[MIT](LICENSE). The code from pi-diagrams is also MIT, © adeildo: [LICENSE.pi-diagrams](LICENSE.pi-diagrams).
