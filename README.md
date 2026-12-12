@@ -21,10 +21,10 @@ Display-only: the session and the model context keep the original Markdown.
 
 ## Installation
 
-1. Install the package. pi clones it and installs its dependencies:
+1. Install the package. pi installs its dependencies too:
 
    ```sh
-   pi install git:github.com/dimasorik/pi-mermaid
+   pi install npm:@dimasorik/pi-mermaid
    ```
 
 2. Turn off pi's own Mermaid art, which runs before every extension, in `/settings` (Mermaid
@@ -40,7 +40,7 @@ Update or remove it:
 
 ```sh
 pi update --extensions
-pi remove git:github.com/dimasorik/pi-mermaid
+pi remove npm:@dimasorik/pi-mermaid
 ```
 
 To work on the code, install from a local clone instead:
