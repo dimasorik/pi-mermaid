@@ -99,6 +99,11 @@ The drawing code comes from [@adeildo/pi-diagrams](https://pi.dev/packages/@adei
 7.3.1 by adeildo, MIT licensed (see `LICENSE.pi-diagrams`). This package drops its pi-kit framework
 and adds the source view.
 
+## Related
+
+- [pi-rex](https://github.com/dimasorik/pi-rex): pi extension that runs long commands in a Rex pane you can watch.
+- [java-dev-rex-plugins](https://github.com/dimasorik/java-dev-rex-plugins): Rex plugins to build Maven projects, manage Docker, and jump to any tab.
+
 ## License
 
 [MIT](LICENSE). The code from pi-diagrams is also MIT, © adeildo: [LICENSE.pi-diagrams](LICENSE.pi-diagrams).
