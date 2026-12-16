@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- README: a Related section linking pi-rex and java-dev-rex-plugins, and a Development section.
+- Tests (pictures, Unicode art, the Markdown transform) and CI; no change to the extension itself.
+
 ## 0.1.1
 
 - Screenshots in the README and a preview image for the pi package gallery.
