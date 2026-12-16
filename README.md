@@ -105,6 +105,10 @@ npm test            # draws real diagrams, as PNG pictures and as Unicode art
 
 CI runs both on every pull request; `main` only accepts changes through pull requests that pass it.
 
+To release, merge a pull request that bumps `version` in `package.json` and adds a CHANGELOG entry,
+then push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. The Publish workflow tests it,
+publishes to npm through trusted publishing (no npm token anywhere) and creates the GitHub release.
+
 ## Credits
 
 The drawing code comes from [@adeildo/pi-diagrams](https://pi.dev/packages/@adeildo/pi-diagrams)
