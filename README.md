@@ -93,6 +93,18 @@ With the source expanded:
 | Text art instead of pictures in a terminal with images | Set Mermaid rendering to off (step 2 above). Inside tmux, text art is expected. |
 | `Diagram not drawn: …` under a block | The Mermaid source doesn't parse, or in text mode is too wide; the message says why. |
 
+## Development
+
+pi loads `src/index.ts` directly; there is no build step. Try a change with `pi -e ./src/index.ts`.
+
+```sh
+npm install
+npm run typecheck   # against pi 1.10.0's types
+npm test            # draws real diagrams, as PNG pictures and as Unicode art
+```
+
+CI runs both on every pull request; `main` only accepts changes through pull requests that pass it.
+
 ## Credits
 
 The drawing code comes from [@adeildo/pi-diagrams](https://pi.dev/packages/@adeildo/pi-diagrams)
