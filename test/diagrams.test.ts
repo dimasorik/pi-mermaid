@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { setCapabilityOverrides } from "@earendil-works/pi-tui";
+
 import { draw, withColors } from "../src/draw.ts";
 import { monoFont } from "../src/font.ts";
 import { longestDrawable } from "../src/partial.ts";
@@ -86,6 +88,8 @@ const surface = (images: "kitty" | null) => ({
 	showSource: () => false,
 	sourceKey: "ctrl+shift+m",
 });
+// The picture path needs a terminal that shows images; CI has none, so say it is Kitty.
+setCapabilityOverrides({ images: "kitty" });
 const context = { messageType: "assistant" as const, isStreaming: false, availableWidth: 100 };
 const message = `Here is the plan:\n\n\`\`\`mermaid\n${FLOW}\n\`\`\`\n\nDone.\n`;
 
