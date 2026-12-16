@@ -119,6 +119,7 @@ and adds the source view.
 
 - [pi-rex](https://github.com/dimasorik/pi-rex): pi extension that runs long commands in a Rex pane you can watch.
 - [java-dev-rex-plugins](https://github.com/dimasorik/java-dev-rex-plugins): Rex plugins to build Maven projects, manage Docker, and jump to any tab.
+- [cc-rex](https://github.com/dimasorik/cc-rex): runs Claude Code's long commands in a Rex pane you can watch.
 
 ## License
 
