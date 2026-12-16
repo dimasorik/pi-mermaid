@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Releases are published to npm from GitHub Actions with trusted publishing, with provenance; the README says how to release.
+
 ## 0.1.2
 
 - README: a Related section linking pi-rex and java-dev-rex-plugins, and a Development section.
