@@ -119,3 +119,25 @@ test("the transformer leaves messages without diagrams alone", () => {
 	const text = "```ts\nconst a = 1;\n```\n";
 	assert.equal(diagramTransformer(surface("kitty"))(text, context), text);
 });
+
+// The README lists these as the types drawn as Unicode art: keep it true when lovely-mermaid changes.
+const TEXT_TYPES = {
+	flowchart: FLOW,
+	sequence: SEQUENCE,
+	class: "classDiagram\n  class Order {\n    +total() int\n  }\n  Order --> Line",
+	state: "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Busy : run\n  Busy --> [*]",
+	er: "erDiagram\n  CUSTOMER ||--o{ ORDER : places",
+	gitGraph: "gitGraph\n  commit\n  branch dev\n  commit\n  checkout main\n  merge dev",
+	mindmap: "mindmap\n  root((pi))\n    rex\n    mermaid",
+	timeline: "timeline\n  2025 : idea\n  2026 : release",
+	pie: 'pie title Builds\n  "pass" : 9\n  "fail" : 1',
+};
+for (const [name, source] of Object.entries(TEXT_TYPES)) {
+	test(`draws ${name} as Unicode art`, () => {
+		assert.ok(asciiDiagram(source, theme, 120, false).split("\n").length > 2);
+	});
+}
+
+test("a type without a text form says so", () => {
+	assert.throws(() => asciiDiagram("gantt\n  title Plan\n  section A\n  Task : a1, 2026-01-01, 3d", theme, 120, false), /no text form/);
+});

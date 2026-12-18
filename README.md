@@ -73,8 +73,14 @@ sequenceDiagram
 ```
 ````
 
-Flowcharts, class, state and ER diagrams, Gantt charts, mindmaps, pie charts and more also work; see
-[Pele's examples](https://pele.run/examples.md) for the syntax of each type.
+See [Pele's examples](https://pele.run/examples.md) for the syntax of each type.
+
+| Mode | Diagram types |
+|---|---|
+| Pictures | All of them: every Mermaid type (flowchart, sequence, class, state, ER, Gantt, git graph, mindmap, timeline, journey, pie, quadrant, XY chart, Sankey, block, packet, kanban, requirement, C4, architecture, radar, treemap) and Pele's own (tree view, swimlane, Ishikawa, Cynefin, event modeling, agentflow, railroad, use case, Venn, Wardley map). |
+| Unicode art | Flowchart, sequence, class, state, ER (without `subgraph`), git graph, mindmap, timeline and pie. Other types show their source with a "Diagram not drawn" note. |
+
+Checked with every example on Pele's page (pele 1.13.0, lovely-mermaid 0.3.3).
 
 | Command or key | What it does |
 |---|---|

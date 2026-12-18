@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- README lists which diagram types draw as pictures and which as Unicode art; a test keeps the
+  Unicode art list true.
+
 ## 0.1.3
 
 - Releases are published to npm from GitHub Actions with trusted publishing, with provenance; the README says how to release.
