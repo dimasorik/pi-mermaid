@@ -1,7 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.4]
 
+- Releases publish automatically: merging a version bump to `main` tests it, publishes it to npm
+  and creates the tag and GitHub release.
+- The README links cc-rex under "Related".
 - README lists which diagram types draw as pictures and which as Unicode art; a test keeps the
   Unicode art list true.
 
