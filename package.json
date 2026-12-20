@@ -1,6 +1,6 @@
 {
   "name": "@dimasorik/pi-mermaid",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Draw Mermaid blocks as pictures in pi, in the colors of the theme, with the source under each diagram",
   "keywords": [
     "pi-package",
