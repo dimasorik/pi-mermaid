@@ -4,7 +4,7 @@
  * Based on @adeildo/pi-diagrams 7.3.1 (MIT, see LICENSE.pi-diagrams), without its pi-kit framework.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 import {
 	type ExtensionAPI,
@@ -19,7 +19,9 @@ import {
 	type TUI,
 } from "@earendil-works/pi-tui";
 
+import { drawFile } from "./draw.ts";
 import { diagramsSection } from "./prompt.ts";
+import { formatOf, lastDiagram } from "./save.ts";
 import { diagramTransformer } from "./transform.ts";
 
 const PROBE = "pi-mermaid:probe";
@@ -124,6 +126,34 @@ export default function piMermaid(pi: ExtensionAPI): void {
 	pi.registerShortcut(SOURCE_KEY, {
 		description: "Expand or collapse the Mermaid source under diagrams",
 		handler: async () => setSource(!config.showSource),
+	});
+
+	pi.registerCommand("diagram-save", {
+		description: "Save the last Mermaid diagram to a file: /diagram-save [name.svg|name.png] (default diagram.svg)",
+		handler: async (args, ctx) => {
+			const name = args.trim() || "diagram.svg";
+			const format = formatOf(name);
+			if (format === undefined) {
+				ctx.ui.notify("Usage: /diagram-save [name.svg|name.png]", "warning");
+				return;
+			}
+			const source = lastDiagram(ctx.sessionManager.getBranch());
+			if (source === undefined) {
+				ctx.ui.notify("No Mermaid diagram in this conversation yet", "warning");
+				return;
+			}
+			const path = resolve(ctx.cwd, name);
+			if (existsSync(path)) {
+				ctx.ui.notify(`${path} already exists; pick another name`, "warning");
+				return;
+			}
+			try {
+				writeFileSync(path, drawFile(source, format));
+				ctx.ui.notify(`Saved the diagram to ${path}`, "info");
+			} catch (error) {
+				ctx.ui.notify(`Diagram not saved: ${error instanceof Error ? error.message : String(error)}`, "error");
+			}
+		},
 	});
 
 	pi.registerCommand("diagram-source", {

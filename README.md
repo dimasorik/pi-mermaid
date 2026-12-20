@@ -87,6 +87,7 @@ Checked with every example on Pele's page (pele 1.13.0, lovely-mermaid 0.3.3).
 | `Ctrl+Shift+M` | Expand or collapse the source under every diagram. |
 | `/diagram-source` | Same. |
 | `/diagram-source on` / `off` | Expand / collapse. |
+| `/diagram-save [name.svg\|name.png]` | Save the conversation's last diagram to a file in pi's working directory (default `diagram.svg`), in light colors for docs and slides. Never overwrites a file. |
 
 With the source expanded:
 
