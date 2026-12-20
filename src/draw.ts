@@ -155,3 +155,20 @@ function topLevelComma(text: string): number {
 	}
 	return -1;
 }
+
+/**
+ * A diagram as a file, in Pele's own light colors rather than the terminal's: an SVG with every
+ * color resolved, or a PNG of it at twice its size on white.
+ */
+export function drawFile(source: string, format: "svg" | "png"): Buffer {
+	const { render, Resvg } = load();
+	const svg = withColors(render(source).svg, {});
+	if (format === "svg") return Buffer.from(svg);
+	return new Resvg(svg, {
+		background: "#ffffff",
+		fitTo: { mode: "zoom", value: 2 },
+		font: { loadSystemFonts: true },
+	})
+		.render()
+		.asPng();
+}

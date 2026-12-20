@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- `/diagram-save [name.svg|name.png]`: saves the conversation's last diagram to a file, in light
+  colors (a self-contained SVG, or a PNG at twice the size on white). Never overwrites a file.
+
 ## [0.1.4]
 
 - Releases publish automatically: merging a version bump to `main` tests it, publishes it to npm
