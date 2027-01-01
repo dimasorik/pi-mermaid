@@ -7,6 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import {
+	copyToClipboard,
 	type ExtensionAPI,
 	type ExtensionContext,
 	getAgentDir,
@@ -15,6 +16,7 @@ import {
 import {
 	getCapabilities,
 	getCellDimensions,
+	type KeyId,
 	type TerminalColors,
 	type TUI,
 } from "@earendil-works/pi-tui";
@@ -32,22 +34,33 @@ const RESERVED_ROWS = 6;
 
 interface Config {
 	showSource: boolean;
+	/** Expands and collapses the source under every diagram. */
+	sourceKey: string;
+	/** Copies the source of the last diagram to the clipboard. */
+	copyKey: string;
 }
 
-const DEFAULTS: Config = { showSource: false };
-
-/** Expands and collapses the source under every diagram. */
-const SOURCE_KEY = "ctrl+shift+m";
+const DEFAULTS: Config = { showSource: false, sourceKey: "ctrl+shift+m", copyKey: "ctrl+alt+m" };
 
 function configPath(): string {
 	return join(getAgentDir(), "pi-mermaid.json");
 }
 
+/** The saved config over the defaults; a value of the wrong type keeps its default. */
+export function parseConfig(saved: unknown): Config {
+	const config = { ...DEFAULTS };
+	if (typeof saved !== "object" || saved === null) return config;
+	for (const key of Object.keys(DEFAULTS) as (keyof Config)[]) {
+		const value = (saved as Record<string, unknown>)[key];
+		if (typeof value === typeof DEFAULTS[key] && value !== "") (config as Record<string, unknown>)[key] = value;
+	}
+	return config;
+}
+
 function readConfig(): Config {
 	try {
 		const path = configPath();
-		if (!existsSync(path)) return { ...DEFAULTS };
-		return { ...DEFAULTS, ...(JSON.parse(readFileSync(path, "utf8")) as Partial<Config>) };
+		return parseConfig(existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
 	} catch {
 		return { ...DEFAULTS };
 	}
@@ -110,7 +123,7 @@ export default function piMermaid(pi: ExtensionAPI): void {
 			cell: getCellDimensions,
 			rows: () => Math.max(8, (tui?.terminal.rows ?? FALLBACK_ROWS) - RESERVED_ROWS),
 			showSource: () => config.showSource,
-			sourceKey: SOURCE_KEY,
+			sourceKey: config.sourceKey,
 		}),
 		{ messageTypes: ["user", "assistant", "summary"] },
 	);
@@ -123,9 +136,26 @@ export default function piMermaid(pi: ExtensionAPI): void {
 		tui?.requestRender(true);
 	}
 
-	pi.registerShortcut(SOURCE_KEY, {
+	pi.registerShortcut(config.sourceKey as KeyId, {
 		description: "Expand or collapse the Mermaid source under diagrams",
 		handler: async () => setSource(!config.showSource),
+	});
+
+	pi.registerShortcut(config.copyKey as KeyId, {
+		description: "Copy the last Mermaid diagram's source to the clipboard",
+		handler: async (ctx) => {
+			const source = lastDiagram(ctx.sessionManager.getBranch());
+			if (source === undefined) {
+				ctx.ui.notify("No Mermaid diagram in this conversation yet", "warning");
+				return;
+			}
+			try {
+				await copyToClipboard(source);
+				ctx.ui.notify("Copied the diagram's Mermaid source", "info");
+			} catch (error) {
+				ctx.ui.notify(`Not copied: ${error instanceof Error ? error.message : String(error)}`, "error");
+			}
+		},
 	});
 
 	pi.registerCommand("diagram-save", {
