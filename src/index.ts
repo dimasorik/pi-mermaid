@@ -124,6 +124,7 @@ export default function piMermaid(pi: ExtensionAPI): void {
 			rows: () => Math.max(8, (tui?.terminal.rows ?? FALLBACK_ROWS) - RESERVED_ROWS),
 			showSource: () => config.showSource,
 			sourceKey: config.sourceKey,
+			copyKey: config.copyKey,
 		}),
 		{ messageTypes: ["user", "assistant", "summary"] },
 	);
