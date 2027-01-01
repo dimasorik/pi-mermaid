@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0]
 
 - `Ctrl+Alt+M` copies the last diagram's Mermaid source to the clipboard (only the definition, no
   fence). The "▸ Mermaid source" line under each diagram names both keys.
