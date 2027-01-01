@@ -11,6 +11,8 @@ in the colors of your pi theme, and shows each diagram's Mermaid source under it
 - **Folded source under each diagram**: a "▸ Mermaid source" line; `Ctrl+Shift+M` (or
   `/diagram-source [on|off]`) expands or collapses the source under every diagram. The
   state is saved in `~/.pi/agent/pi-mermaid.json` (default: collapsed).
+- **Copy the source**: `Ctrl+Alt+M` copies the last diagram's Mermaid source to the clipboard.
+  Both keys can be changed (see [Keys](#keys)).
 - If a block does not parse, its source stays with the reason under it.
 - Adds a short system-prompt section telling the model which diagram types it can use.
 
@@ -85,9 +87,22 @@ Checked with every example on Pele's page (pele 1.13.0, lovely-mermaid 0.3.3).
 | Command or key | What it does |
 |---|---|
 | `Ctrl+Shift+M` | Expand or collapse the source under every diagram. |
+| `Ctrl+Alt+M` | Copy the source of the conversation's last diagram to the clipboard. |
 | `/diagram-source` | Same. |
 | `/diagram-source on` / `off` | Expand / collapse. |
 | `/diagram-save [name.svg\|name.png]` | Save the conversation's last diagram to a file in pi's working directory (default `diagram.svg`), in light colors for docs and slides. Never overwrites a file. |
+
+### Keys
+
+Set other keys in `~/.pi/agent/pi-mermaid.json`, then restart pi. Keys use pi's format (see pi's
+`docs/keybindings.md`); pick ones pi doesn't use itself.
+
+```json
+{
+  "sourceKey": "ctrl+shift+m",
+  "copyKey": "ctrl+alt+m"
+}
+```
 
 With the source expanded:
 

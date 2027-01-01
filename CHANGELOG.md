@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- `Ctrl+Alt+M` copies the last diagram's Mermaid source to the clipboard.
+- Both keys can be set in `~/.pi/agent/pi-mermaid.json`: `sourceKey` (default `ctrl+shift+m`) and
+  `copyKey` (default `ctrl+alt+m`).
+
 ## [0.2.0]
 
 - `/diagram-save [name.svg|name.png]`: saves the conversation's last diagram to a file, in light
