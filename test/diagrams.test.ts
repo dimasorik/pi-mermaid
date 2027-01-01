@@ -87,6 +87,7 @@ const surface = (images: "kitty" | null) => ({
 	rows: () => 30,
 	showSource: () => false,
 	sourceKey: "ctrl+shift+m",
+	copyKey: "ctrl+alt+m",
 });
 // The picture path needs a terminal that shows images; CI has none, so say it is Kitty.
 setCapabilityOverrides({ images: "kitty" });
@@ -97,7 +98,7 @@ test("the transformer turns a mermaid block into a picture and a folded source l
 	const out = diagramTransformer(surface("kitty"))(message, context);
 	assert.match(out, /^Here is the plan:/);
 	assert.match(out, /\x1b_G/, "Kitty graphics sequence");
-	assert.match(out, /<▸ Mermaid source \(ctrl\+shift\+m to expand\)>/);
+	assert.match(out, /<▸ Mermaid source \(ctrl\+shift\+m to expand, ctrl\+alt\+m copies the last\)>/);
 	assert.match(out, /Done\.\n$/);
 	assert.doesNotMatch(out, /flowchart LR/);
 });

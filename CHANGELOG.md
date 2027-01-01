@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- `Ctrl+Alt+M` copies the last diagram's Mermaid source to the clipboard.
+- `Ctrl+Alt+M` copies the last diagram's Mermaid source to the clipboard (only the definition, no
+  fence). The "▸ Mermaid source" line under each diagram names both keys.
 - Both keys can be set in `~/.pi/agent/pi-mermaid.json`: `sourceKey` (default `ctrl+shift+m`) and
   `copyKey` (default `ctrl+alt+m`).
 

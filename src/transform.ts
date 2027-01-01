@@ -33,6 +33,7 @@ export interface Surface {
 	showSource(): boolean;
 	/** The key that expands and collapses the source, shown on the fold line. */
 	sourceKey: string;
+	copyKey: string;
 }
 
 const CACHE_SIZE = 48;
@@ -100,7 +101,7 @@ export function diagramTransformer(surface: Surface): MarkdownTransformer {
 			streaming = undefined;
 			try {
 				const diagram = show(token.text);
-				return `${diagram}\n${sourceFold(token, theme, surface.showSource(), surface.sourceKey)}`;
+				return `${diagram}\n${sourceFold(token, theme, surface.showSource(), surface.sourceKey, surface.copyKey)}`;
 			} catch (error) {
 				return `${token.raw}\n${codeSpan(theme.fg("warning", `Diagram not drawn: ${reason(error)}`))}  \n`;
 			}
@@ -122,8 +123,8 @@ export function diagramTransformer(surface: Surface): MarkdownTransformer {
 }
 
 /** The fold line under a diagram, followed by the source as a code fence when expanded. */
-function sourceFold(token: Tokens.Code, theme: ThemeColors, open: boolean, key: string): string {
-	const label = `${open ? "▾" : "▸"} Mermaid source (${key} to ${open ? "collapse" : "expand"})`;
+function sourceFold(token: Tokens.Code, theme: ThemeColors, open: boolean, key: string, copyKey: string): string {
+	const label = `${open ? "▾" : "▸"} Mermaid source (${key} to ${open ? "collapse" : "expand"}, ${copyKey} copies the last)`;
 	const line = `${codeSpan(theme.fg("dim", label))}  \n`;
 	return open ? `${line}\n${token.raw.trimEnd()}\n\n` : `${line}\n`;
 }
